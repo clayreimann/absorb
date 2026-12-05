@@ -728,6 +728,9 @@ class _MarqueeTextState extends State<MarqueeText> with SingleTickerProviderStat
   late AnimationController _animController;
   bool _duplicated = false;
   double _loopWidth = 0; // distance to scroll for one seamless loop
+  // Bumped on every text change so a measure or delayed start queued for
+  // the old text can't run the loop for the new one.
+  int _gen = 0;
 
   static const double _gap = 48.0;   // space between the two text copies
   static const double _speed = 38.0; // pixels per second
@@ -745,6 +748,7 @@ class _MarqueeTextState extends State<MarqueeText> with SingleTickerProviderStat
   void didUpdateWidget(covariant MarqueeText old) {
     super.didUpdateWidget(old);
     if (old.text != widget.text) {
+      _gen++;
       _animController.stop();
       _animController.reset();
       _duplicated = false;
@@ -756,6 +760,7 @@ class _MarqueeTextState extends State<MarqueeText> with SingleTickerProviderStat
 
   void _measure() {
     if (!mounted || !_scrollController.hasClients) return;
+    final gen = _gen;
     final maxScroll = _scrollController.position.maxScrollExtent;
     if (maxScroll <= 0) return; // text fits, nothing to do
 
@@ -767,11 +772,11 @@ class _MarqueeTextState extends State<MarqueeText> with SingleTickerProviderStat
 
     // After duplicated layout settles, start the continuous loop
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
+      if (!mounted || gen != _gen) return;
       final durationMs = (_loopWidth / _speed * 1000).round();
       _animController.duration = Duration(milliseconds: durationMs);
       Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) _animController.repeat();
+        if (mounted && gen == _gen) _animController.repeat();
       });
     });
   }

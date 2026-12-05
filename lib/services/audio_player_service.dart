@@ -2257,6 +2257,9 @@ class AudioPlayerService extends ChangeNotifier {
     _currentLibraryId = next['libraryId'] as String?;
     _resolveMissingLibraryId(_currentItemId ?? '', _currentEpisodeId);
     _syncNotifSkipCache();
+    // Left behind, the finished episode's title showed on the next item's
+    // progress pill.
+    _currentEpisodeTitle = next['episodeTitle'] as String?;
     _currentTitle = next['title'] as String?;
     _currentAuthor = next['author'] as String?;
     _currentNarrator = null;

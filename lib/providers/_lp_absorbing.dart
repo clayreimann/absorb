@@ -2187,6 +2187,9 @@ mixin _AbsorbingMixin on ChangeNotifier, _StateMixin, _CoreMixin {
         'episodeId': episodeIdRaw,
         'libraryId': cached['libraryId'] as String?,
         'title': title,
+        // The player keeps an episode's title apart from its show's; the
+        // card's progress pill reads it, so carry it over on an advance.
+        'episodeTitle': candidateIsPodcast ? title : null,
         'author': author,
         'coverUrl': getCoverUrl(itemIdRaw),
         'duration': duration,
