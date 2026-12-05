@@ -127,6 +127,8 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
     _loadSortOrder();
     _loadHideFinished();
     _loadEpisodes();
+    _loadShowSpeed();
+    PlayerSettings.settingsChanged.addListener(_loadShowSpeed);
     _loadAutoDownloadState();
     _loadNewEpisodePosition();
     SocketService().addItemUpdatedListener(_onSocketItemUpdated);
@@ -134,6 +136,7 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
 
   @override
   void dispose() {
+    PlayerSettings.settingsChanged.removeListener(_loadShowSpeed);
     SocketService().removeItemUpdatedListener(_onSocketItemUpdated);
     _liveRefreshDebounce?.cancel();
     super.dispose();
@@ -650,6 +653,32 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
     );
   }
 
+  // The show's own speed, which every episode plays at. null = it follows
+  // the library's default speed (or the global one).
+  double? _showSpeed;
+
+  Future<void> _loadShowSpeed() async {
+    if (_itemId.isEmpty) return;
+    final s = await PlayerSettings.getBookSpeed(_itemId);
+    if (mounted && s != _showSpeed) setState(() => _showSpeed = s);
+  }
+
+  void _openShowSpeed() {
+    final player = AudioPlayerService();
+    showAdaptiveActionMenu(
+      context: context,
+      backgroundColor: Colors.transparent,
+      useSafeArea: true,
+      builder: (_) => CardSpeedSheet(
+        player: player,
+        accent: Theme.of(context).colorScheme.primary,
+        itemId: _itemId,
+        libraryId: _podcastItem['libraryId'] as String? ??
+            context.read<LibraryProvider>().selectedLibraryId,
+      ),
+    ).then((_) => _loadShowSpeed());
+  }
+
   void _showPodcastMoreSheet(ColorScheme cs, bool allDownloaded, int downloaded) {
     final l = AppLocalizations.of(context)!;
     final isAdmin = context.read<AuthProvider>().isAdmin;
@@ -717,6 +746,13 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
                         }
                       }
                     }),
+                if (_itemId.isNotEmpty)
+                  ActionPillData(
+                    icon: Icons.speed_rounded,
+                    label: _showSpeed != null
+                        ? '${l.playbackSpeed} · ${l.speedValue(_showSpeed!.toStringAsFixed(2))}'
+                        : l.playbackSpeed,
+                    onTap: () { Navigator.pop(ctx); _openShowSpeed(); }),
                 if (_itemId.isNotEmpty && _subscribed)
                   ActionPillData(
                     icon: Icons.low_priority_rounded,
@@ -916,6 +952,11 @@ class _EpisodeListSheetState extends State<EpisodeListSheet> {
                 if (unfinishedCount > 0) _chip(Icons.fiber_new_rounded, l.episodeListUnfinishedCount(unfinishedCount), highlight: true),
                 if (!AppPlatform.lacksPhonePlugins && _autoDownloadEnabled) _chip(Icons.downloading_rounded, l.episodeListAutoDownloadChip),
                 if (_subscribed) _chip(Icons.notifications_active_rounded, l.episodeListSubscribedChip, highlight: true),
+                if (_showSpeed != null)
+                  GestureDetector(
+                    onTap: _openShowSpeed,
+                    child: _chip(Icons.speed_rounded, l.speedValue(_showSpeed!.toStringAsFixed(2)), highlight: true),
+                  ),
                 ..._genres.take(3).map((g) => _chip(Icons.tag_rounded, g)),
                 ..._tags.take(5).map((t) => _chip(Icons.local_offer_outlined, t)),
                 if (_language.isNotEmpty) _chip(Icons.language_rounded, _language.toUpperCase()),

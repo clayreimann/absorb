@@ -2086,6 +2086,12 @@ class AudioPlayerService extends ChangeNotifier {
         '-> start=${startS.toStringAsFixed(1)}s',
       );
       next['startS'] = startS;
+      // Same for its speed: the next item plays at its own remembered speed
+      // (or its library's default), not whatever the finished one ran at.
+      next['speed'] = await PlayerSettings.getBookSpeed(nextItemId) ??
+          await PlayerSettings.defaultSpeedFor(
+            libraryId: next['libraryId'] as String?,
+          );
 
       // Build audio source for the next item.
       final localPaths = (next['localPaths'] as List<dynamic>?)?.cast<String>();
@@ -2270,6 +2276,7 @@ class AudioPlayerService extends ChangeNotifier {
     _currentTrackIndex = 0;
     _playbackSessionId = null;
     final startS = (next['startS'] as num?)?.toDouble() ?? 0;
+    final nextSpeed = (next['speed'] as num?)?.toDouble();
     _lastKnownPositionSec = startS;
     final newKey = _currentEpisodeId != null
         ? '$_currentItemId-$_currentEpisodeId'
@@ -2303,9 +2310,9 @@ class AudioPlayerService extends ChangeNotifier {
     );
 
     if (AppPlatform.isIOS) {
-      unawaited(_iosAutoAdvanceKick());
+      unawaited(_iosAutoAdvanceKick(nextSpeed));
     } else {
-      unawaited(_finalizeAndroidAutoAdvance(oldTrackCount, startS));
+      unawaited(_finalizeAndroidAutoAdvance(oldTrackCount, startS, nextSpeed));
     }
 
     // Notify LibraryProvider via auto-queue-specific callback (skipAutoAdvance
@@ -2330,7 +2337,9 @@ class AudioPlayerService extends ChangeNotifier {
   Future<void> _finalizeAndroidAutoAdvance(
     int oldTrackCount,
     double startS,
+    double? speed,
   ) async {
+    if (speed != null) await _applyAdvancedItemSpeed(speed);
     try {
       final concat = _activeConcatSource;
       if (concat != null &&
@@ -2355,13 +2364,39 @@ class AudioPlayerService extends ChangeNotifier {
     }
   }
 
+  /// Puts the player at the speed of the item the queue just advanced into
+  /// and re-pushes Now Playing, whose duration is speed-adjusted. Not saved
+  /// as the item's speed: it is already that item's speed or its default.
+  Future<void> _applyAdvancedItemSpeed(double speed) async {
+    try {
+      final before = _player?.speed;
+      await _player?.setSpeed(speed);
+      if (before != null && (before - speed).abs() > 0.001) {
+        debugPrint('[QueueAdvance] speed ${before}x -> ${speed}x for $_currentItemId');
+        if (_handler != null && _currentItemId != null) {
+          _pushMediaItem(
+            _mediaItemKey,
+            _currentTitle ?? '',
+            _currentAuthor ?? '',
+            _currentCoverUrl,
+            _totalDuration,
+            chapter: currentChapter?['title'] as String?,
+          );
+        }
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('[QueueAdvance] setSpeed for advanced item failed: $e');
+    }
+  }
+
   // Set when native commitAdvance swaps in a foreign AVPlayerItem. just_audio
   // sees _index = -1 from then on; we need to rebuild its source the next
   // time the app is foregrounded so position and pause work normally.
   bool _iosResyncPending = false;
 
-  Future<void> _iosAutoAdvanceKick() async {
-    final speed = _player?.speed ?? 1.0;
+  Future<void> _iosAutoAdvanceKick(double? nextSpeed) async {
+    final speed = nextSpeed ?? _player?.speed ?? 1.0;
     try {
       await _setAudioSessionActive(true);
     } catch (e) {
@@ -2381,11 +2416,7 @@ class AudioPlayerService extends ChangeNotifier {
         debugPrint('[QueueAdvance] commitAdvance failed: $e');
       }
     }
-    try {
-      await _player?.setSpeed(speed);
-    } catch (e) {
-      debugPrint('[QueueAdvance] setSpeed kick failed: $e');
-    }
+    await _applyAdvancedItemSpeed(speed);
     Future.delayed(const Duration(milliseconds: 300), () {
       _handler?.refreshPlaybackState();
     });
@@ -8643,7 +8674,9 @@ class AudioPlayerService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setSpeed(double s) async {
+  /// [remember] false plays at [s] without saving it as the item's speed,
+  /// for going back to the default after its own speed was cleared.
+  Future<void> setSpeed(double s, {bool remember = true}) async {
     if (_player == null) return;
     debugPrint('[Service] setSpeed(${s}x) — before: ${_player!.speed}x');
     await _player!.setSpeed(s);
@@ -8653,7 +8686,7 @@ class AudioPlayerService extends ChangeNotifier {
       detail: '${s.toStringAsFixed(2)}x',
     );
     if (_currentItemId != null) {
-      PlayerSettings.setBookSpeed(_currentItemId!, s);
+      if (remember) PlayerSettings.setBookSpeed(_currentItemId!, s);
       // Re-push MediaItem so the notification/AA duration updates for the
       // new speed (duration is divided by speed for speed-adjusted time).
       if (_handler != null) {

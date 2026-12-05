@@ -824,16 +824,34 @@ class _CardSpeedSheetState extends State<CardSpeedSheet> {
   late double _speed;
   List<double> _presets = List<double>.from(PlayerSettings.defaultSpeedPresets);
 
+  // Whether this item has a speed of its own, rather than following its
+  // library's default or the global one.
+  bool _hasOwnSpeed = false;
+
   bool get _isCasting {
     final cast = ChromecastService();
     return widget.itemId != null && cast.isCasting && cast.castingItemId == widget.itemId;
   }
 
+  /// The sheet is for whatever the player has loaded, not some other book or
+  /// show. Opened from a card or a show page that isn't playing, it must not
+  /// change the speed of the one that is.
+  bool get _drivesPlayer =>
+      widget.player.hasBook &&
+      (widget.itemId == null || widget.player.currentItemId == widget.itemId);
+
   @override void initState() {
     super.initState();
-    final initialSpeed = _isCasting ? ChromecastService().castSpeed : widget.player.speed;
+    final initialSpeed = _isCasting
+        ? ChromecastService().castSpeed
+        : (_drivesPlayer ? widget.player.speed : 1.0);
     _speed = (initialSpeed * 20).round() / 20.0;
-    if (!widget.player.hasBook && !_isCasting) _loadSavedSpeed();
+    if (!_drivesPlayer && !_isCasting) _loadSavedSpeed();
+    if (widget.itemId != null) {
+      PlayerSettings.getBookSpeed(widget.itemId!).then((s) {
+        if (mounted) setState(() => _hasOwnSpeed = s != null);
+      });
+    }
     _loadPresets();
     PlayerSettings.settingsChanged.addListener(_loadPresets);
   }
@@ -871,13 +889,32 @@ class _CardSpeedSheetState extends State<CardSpeedSheet> {
     setState(() => _speed = s.clamp(0.5, 5.0));
     if (_isCasting) {
       ChromecastService().setSpeed(_speed);
-    } else if (widget.player.hasBook) {
+    } else if (_drivesPlayer) {
       widget.player.setSpeed(_speed);
     }
     // Always save per-book speed so inactive cards pick it up
     if (widget.itemId != null) {
+      _hasOwnSpeed = true;
       PlayerSettings.setBookSpeed(widget.itemId!, _speed);
       PlayerSettings.notifySettingsChanged();
+    }
+  }
+
+  /// Drop this item's own speed so it follows the default again.
+  Future<void> _resetToDefault() async {
+    final itemId = widget.itemId;
+    if (itemId == null) return;
+    final def = await PlayerSettings.defaultSpeedFor(libraryId: widget.libraryId);
+    await PlayerSettings.clearBookSpeed(itemId);
+    if (!mounted) return;
+    setState(() {
+      _hasOwnSpeed = false;
+      _speed = (def * 20).round() / 20.0;
+    });
+    if (_isCasting) {
+      ChromecastService().setSpeed(_speed);
+    } else if (_drivesPlayer) {
+      await widget.player.setSpeed(_speed, remember: false);
     }
   }
 
@@ -895,6 +932,14 @@ class _CardSpeedSheetState extends State<CardSpeedSheet> {
         Text(l.playbackSpeed, style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         Text('${_speed.toStringAsFixed(2)}x', style: tt.headlineMedium?.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
+        if (widget.itemId != null) ...[
+          const SizedBox(height: 4),
+          Text(_hasOwnSpeed ? l.speedSheetOwnSpeed : l.speedSheetFollowsDefault,
+            textAlign: TextAlign.center,
+            style: tt.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          if (_hasOwnSpeed)
+            TextButton(onPressed: _resetToDefault, child: Text(l.resetToDefault)),
+        ],
         const SizedBox(height: 12),
         // About taps and long presses, so not on a TV.
         if (!AppPlatform.isTv)

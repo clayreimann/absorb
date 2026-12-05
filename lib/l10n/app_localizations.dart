@@ -9306,6 +9306,18 @@ abstract class AppLocalizations {
   /// **'1 hr pause'**
   String get rewindOneHrPause;
 
+  /// Under the speed on the speed sheet, when this book or show has its own saved speed
+  ///
+  /// In en, this message translates to:
+  /// **'Saved for this title. Everything else keeps its own speed.'**
+  String get speedSheetOwnSpeed;
+
+  /// Under the speed on the speed sheet, when this book or show has no saved speed of its own
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your default speed until you change it here.'**
+  String get speedSheetFollowsDefault;
+
   /// No description provided for @speedValue.
   ///
   /// In en, this message translates to:
