@@ -2677,6 +2677,10 @@
     }
   },
   "rewindOneHrPause": "1 hr pause",
+  "speedSheetOwnSpeed": "Saved for this title. Everything else keeps its own speed.",
+  "@speedSheetOwnSpeed": {"description": "Under the speed on the speed sheet, when this book or show has its own saved speed"},
+  "speedSheetFollowsDefault": "Uses your default speed until you change it here.",
+  "@speedSheetFollowsDefault": {"description": "Under the speed on the speed sheet, when this book or show has no saved speed of its own"},
   "speedValue": "{speed}x",
   "@speedValue": {
     "placeholders": {
