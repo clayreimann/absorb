@@ -226,6 +226,9 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
     final currentId = _player.currentEpisodeId != null
         ? '${_player.currentItemId}-${_player.currentEpisodeId}'
         : _player.currentItemId;
+    // Between items the player briefly has nothing loaded; keep showing the
+    // last answer rather than flashing "Nothing is up next".
+    if (currentId == null) return;
     // Key off the whole queue order, not just the first item - manual mode
     // walks the queue from the current item forward, so reordering items after
     // the front changes what's up next without changing the first key.
@@ -1189,14 +1192,19 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
                     // Hide Up Next when the session is stopped (not merely paused) -
                     // hasActiveSession stays true while paused but goes false once the
                     // engine is stopped, so a stopped session with items still in the
-                    // queue won't show a confusing "Nothing is up next".
-                    if (_player.hasActiveSession &&
-                        _showUpNextLabel &&
+                    // queue won't show a confusing "Nothing is up next". Its row keeps
+                    // its space either way: the session drops for a moment whenever
+                    // the queue moves to the next item, and taking the row out then
+                    // shifted the cards below up and back down.
+                    if (_showUpNextLabel &&
                         _queueMode != 'off' &&
                         books.isNotEmpty)
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 0, 20, 2),
-                        child: Align(
+                        child: AnimatedOpacity(
+                          opacity: _player.hasActiveSession ? 1 : 0,
+                          duration: const Duration(milliseconds: 200),
+                          child: Align(
                           alignment: Alignment.centerRight,
                           child: Builder(
                             builder: (context) {
@@ -1223,6 +1231,7 @@ class _AbsorbingScreenState extends State<AbsorbingScreen> {
                                 overflow: TextOverflow.ellipsis,
                               );
                             },
+                          ),
                           ),
                         ),
                       ),
