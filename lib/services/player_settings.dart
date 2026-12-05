@@ -1820,6 +1820,13 @@ class PlayerSettings {
   static Future<void> setBookSpeed(String itemId, double speed) =>
       _set('bookSpeed_$itemId', speed);
 
+  /// Forget an item's own speed so it follows its library's default (or the
+  /// global one) again.
+  static Future<void> clearBookSpeed(String itemId) async {
+    await ScopedPrefs.remove('bookSpeed_$itemId');
+    _notify();
+  }
+
   // ── Per-book sleep-rewind override (falls back to the global default) ──
 
   static Future<int?> getBookSleepRewindSeconds(String itemId) =>

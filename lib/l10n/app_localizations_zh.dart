@@ -5164,6 +5164,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rewindOneHrPause => '1 hr pause';
 
   @override
+  String get speedSheetOwnSpeed =>
+      'Saved for this title. Everything else keeps its own speed.';
+
+  @override
+  String get speedSheetFollowsDefault =>
+      'Uses your default speed until you change it here.';
+
+  @override
   String speedValue(String speed) {
     return '${speed}x';
   }

@@ -8674,7 +8674,9 @@ class AudioPlayerService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setSpeed(double s) async {
+  /// [remember] false plays at [s] without saving it as the item's speed,
+  /// for going back to the default after its own speed was cleared.
+  Future<void> setSpeed(double s, {bool remember = true}) async {
     if (_player == null) return;
     debugPrint('[Service] setSpeed(${s}x) — before: ${_player!.speed}x');
     await _player!.setSpeed(s);
@@ -8684,7 +8686,7 @@ class AudioPlayerService extends ChangeNotifier {
       detail: '${s.toStringAsFixed(2)}x',
     );
     if (_currentItemId != null) {
-      PlayerSettings.setBookSpeed(_currentItemId!, s);
+      if (remember) PlayerSettings.setBookSpeed(_currentItemId!, s);
       // Re-push MediaItem so the notification/AA duration updates for the
       // new speed (duration is divided by speed for speed-adjusted time).
       if (_handler != null) {
