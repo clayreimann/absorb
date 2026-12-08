@@ -142,20 +142,35 @@ class PlaybackHistoryService {
 
   static const int _maxEventsPerBook = 1000;
 
+  // Writes run one at a time: each rewrites the whole list and callers don't
+  // wait, so overlapping writes would drop events.
+  Future<void> _writes = Future.value();
+
+  Future<void> _serialized(Future<void> Function() write) {
+    final next = _writes.then((_) => write()).catchError((Object e) {
+      debugPrint('[History] Write failed: $e');
+    });
+    _writes = next;
+    return next;
+  }
+
   /// Log an event for a book.
   Future<void> log({
     required String itemId,
     required PlaybackEventType type,
     required double positionSeconds,
     String? detail,
-  }) async {
+  }) {
     final event = PlaybackEvent(
       type: type,
       positionSeconds: positionSeconds,
       timestamp: DateTime.now(),
       detail: detail,
     );
+    return _serialized(() => _append(itemId, event));
+  }
 
+  Future<void> _append(String itemId, PlaybackEvent event) async {
     final key = 'playback_history_$itemId';
     final existing = await ScopedPrefs.getStringList(key);
 
@@ -171,6 +186,7 @@ class PlaybackHistoryService {
 
   /// Get all events for a book, newest first.
   Future<List<PlaybackEvent>> getHistory(String itemId) async {
+    await _writes;
     final key = 'playback_history_$itemId';
     final stored = await ScopedPrefs.getStringList(key);
 
@@ -187,7 +203,6 @@ class PlaybackHistoryService {
   }
 
   /// Clear history for a book.
-  Future<void> clearHistory(String itemId) async {
-    await ScopedPrefs.remove('playback_history_$itemId');
-  }
+  Future<void> clearHistory(String itemId) =>
+      _serialized(() => ScopedPrefs.remove('playback_history_$itemId'));
 }
