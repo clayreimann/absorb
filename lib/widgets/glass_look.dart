@@ -112,14 +112,41 @@ class _MorphingPlayIconState extends State<MorphingPlayIcon>
 /// for the controls and one glass bar for its buttons.
 bool get glassCard => glassLook && !PlayerSettings.einkMode;
 
-/// A glass surface on the player card: a pale see-through fill, brighter
-/// along the top, with a thin bright edge. The card behind is flat color or
-/// already blurred, so nothing is blurred again here.
+/// A glass surface on the player card. On a dark card it is a pale
+/// see-through fill, brighter along the top, with a thin bright edge. A light
+/// card is already near white, so white glass would vanish into it: there the
+/// glass is a soft grey tint, darker toward the bottom, with a faint dark edge
+/// and a small shadow under it to lift it off the card. The card behind is
+/// flat color or already blurred, so nothing is blurred again here.
 ShapeDecoration glassDecoration(BuildContext context, {double? radius, double strength = 1}) {
   final dark = Theme.of(context).brightness == Brightness.dark;
-  final top = (dark ? 0.17 : 0.6) * strength;
-  final bottom = (dark ? 0.09 : 0.42) * strength;
-  final edge = BorderSide(color: Colors.white.withValues(alpha: dark ? 0.2 : 0.75));
+  ShapeBorder shapeWith(BorderSide edge) => radius == null
+      ? StadiumBorder(side: edge)
+      : RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: edge);
+  if (!dark) {
+    final top = (0.045 * strength).clamp(0.0, 1.0);
+    final bottom = (0.08 * strength).clamp(0.0, 1.0);
+    return ShapeDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.black.withValues(alpha: top),
+          Colors.black.withValues(alpha: bottom),
+        ],
+      ),
+      shape: shapeWith(BorderSide(color: Colors.black.withValues(alpha: 0.09))),
+      shadows: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.06),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    );
+  }
+  final top = 0.17 * strength;
+  final bottom = 0.09 * strength;
   return ShapeDecoration(
     gradient: LinearGradient(
       begin: Alignment.topCenter,
@@ -129,9 +156,7 @@ ShapeDecoration glassDecoration(BuildContext context, {double? radius, double st
         Colors.white.withValues(alpha: bottom.clamp(0.0, 1.0)),
       ],
     ),
-    shape: radius == null
-        ? StadiumBorder(side: edge)
-        : RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: edge),
+    shape: shapeWith(BorderSide(color: Colors.white.withValues(alpha: 0.2))),
   );
 }
 
