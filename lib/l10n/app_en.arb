@@ -6605,6 +6605,52 @@
   "recommendationsNoneFromYou": "You have not recommended anything yet",
   "recommendationsLoadFailed": "Couldn't load recommendations",
   "recommendationRemoveFailed": "Could not remove that",
+  "togetherTitle": "Listen together",
+  "companionFeatureTogetherSubtitle": "One person plays a book out loud and the others there have their own place kept along",
+  "togetherExplain": "Play it here for everyone. Whoever says yes in their own Absorb has their place in the book kept with yours.",
+  "togetherHosting": "Their place moves along as you play.",
+  "togetherFollowing": "Your place moves along while {name} plays. It stops if you play the book yourself.",
+  "@togetherFollowing": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "togetherAsk": "Ask them",
+  "togetherStop": "Stop",
+  "togetherLeave": "Stop following",
+  "togetherStateAsked": "Asked. They answer in their own Absorb.",
+  "togetherStateJoined": "Listening with you",
+  "togetherStateNo": "Said no",
+  "togetherStateLeft": "No longer following",
+  "togetherAskedTitle": "Listening with {name}?",
+  "@togetherAskedTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "togetherAskedBody": "Your own place in this book moves along while they play it.",
+  "togetherAskedAfterTitle": "Did you listen with {name}?",
+  "@togetherAskedAfterTitle": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "togetherAskedAfterBody": "Your own place in this book can move to where they stopped.",
+  "togetherTheirPlace": "They are at {spot}",
+  "@togetherTheirPlace": {
+    "placeholders": { "spot": { "type": "String" } }
+  },
+  "togetherYourPlace": "You are at {spot}",
+  "@togetherYourPlace": {
+    "placeholders": { "spot": { "type": "String" } }
+  },
+  "togetherYoursFinished": "You have finished this book. This starts it again.",
+  "togetherYes": "Keep my place",
+  "togetherNo": "No thanks",
+  "togetherJoined": "Keeping your place with {name}",
+  "@togetherJoined": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "togetherWentOwnWay": "You played on by yourself, so your place no longer follows {name}",
+  "@togetherWentOwnWay": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "togetherCannotOpen": "You can't open that book on this server",
+  "togetherFailed": "That didn't work. Try again.",
   "ratingsNone": "No one has rated this yet",
   "ratingsYou": "You",
   "ratingsSeeAll": "All ratings",

@@ -12261,6 +12261,100 @@ class AppLocalizationsNo extends AppLocalizations {
   String get recommendationRemoveFailed => 'Could not remove that';
 
   @override
+  String get togetherTitle => 'Listen together';
+
+  @override
+  String get companionFeatureTogetherSubtitle =>
+      'One person plays a book out loud and the others there have their own place kept along';
+
+  @override
+  String get togetherExplain =>
+      'Play it here for everyone. Whoever says yes in their own Absorb has their place in the book kept with yours.';
+
+  @override
+  String get togetherHosting => 'Their place moves along as you play.';
+
+  @override
+  String togetherFollowing(String name) {
+    return 'Your place moves along while $name plays. It stops if you play the book yourself.';
+  }
+
+  @override
+  String get togetherAsk => 'Ask them';
+
+  @override
+  String get togetherStop => 'Stop';
+
+  @override
+  String get togetherLeave => 'Stop following';
+
+  @override
+  String get togetherStateAsked => 'Asked. They answer in their own Absorb.';
+
+  @override
+  String get togetherStateJoined => 'Listening with you';
+
+  @override
+  String get togetherStateNo => 'Said no';
+
+  @override
+  String get togetherStateLeft => 'No longer following';
+
+  @override
+  String togetherAskedTitle(String name) {
+    return 'Listening with $name?';
+  }
+
+  @override
+  String get togetherAskedBody =>
+      'Your own place in this book moves along while they play it.';
+
+  @override
+  String togetherAskedAfterTitle(String name) {
+    return 'Did you listen with $name?';
+  }
+
+  @override
+  String get togetherAskedAfterBody =>
+      'Your own place in this book can move to where they stopped.';
+
+  @override
+  String togetherTheirPlace(String spot) {
+    return 'They are at $spot';
+  }
+
+  @override
+  String togetherYourPlace(String spot) {
+    return 'You are at $spot';
+  }
+
+  @override
+  String get togetherYoursFinished =>
+      'You have finished this book. This starts it again.';
+
+  @override
+  String get togetherYes => 'Keep my place';
+
+  @override
+  String get togetherNo => 'No thanks';
+
+  @override
+  String togetherJoined(String name) {
+    return 'Keeping your place with $name';
+  }
+
+  @override
+  String togetherWentOwnWay(String name) {
+    return 'You played on by yourself, so your place no longer follows $name';
+  }
+
+  @override
+  String get togetherCannotOpen => 'You can\'t open that book on this server';
+
+  @override
+  String get togetherFailed => 'That didn\'t work. Try again.';
+
+  @override
   String get ratingsNone => 'No one has rated this yet';
 
   @override

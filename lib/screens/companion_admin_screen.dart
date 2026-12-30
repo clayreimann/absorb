@@ -507,6 +507,7 @@ class _CompanionAdminScreenState extends State<CompanionAdminScreen> {
         'recommendations' => (l.companionFeatureRecommendations, l.companionFeatureRecommendationsSubtitle),
         'notes' => (l.companionFeatureNotes, l.companionFeatureNotesSubtitle),
         'reading' => (l.companionFeatureReading, l.companionFeatureReadingSubtitle),
+        'together' => (l.togetherTitle, l.companionFeatureTogetherSubtitle),
         'series' => (l.companionFeatureSeries, l.companionFeatureSeriesSubtitle),
         'podcasts' => (l.companionFeaturePodcasts, l.companionFeaturePodcastsSubtitle),
         _ => null,
@@ -519,6 +520,7 @@ class _CompanionAdminScreenState extends State<CompanionAdminScreen> {
     'rating-names': Icons.badge_rounded,
     'recommendations': Icons.recommend_rounded,
     'reading': Icons.menu_book_rounded,
+    'together': Icons.group_rounded,
     'series': Icons.library_books_rounded,
     'podcasts': Icons.podcasts_rounded,
     'announcements': Icons.campaign_rounded,
@@ -975,7 +977,7 @@ class _CompanionAdminScreenState extends State<CompanionAdminScreen> {
 const _groupOrder = [
   ['announcements'],
   ['sync', 'notes'],
-  ['ratings', 'rating-names', 'recommendations', 'reading'],
+  ['ratings', 'rating-names', 'recommendations', 'reading', 'together'],
   ['series', 'podcasts'],
 ];
 

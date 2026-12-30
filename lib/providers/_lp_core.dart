@@ -1923,6 +1923,10 @@ mixin _CoreMixin on ChangeNotifier, _StateMixin {
         '${localTime?.toStringAsFixed(1) ?? '-'}s -> ${serverTime.toStringAsFixed(1)}s');
   }
 
+  /// Shows a place this account was just moved to on the server without
+  /// playing anything here, the same as one that came from another device.
+  void takeOwnProgress(Map<String, dynamic> mp) => _onRemoteProgressUpdated(mp);
+
   void _onRemoteProgressUpdated(Map<String, dynamic> mp) {
     final itemId = mp['libraryItemId'] as String?;
     final episodeId = mp['episodeId'] as String?;

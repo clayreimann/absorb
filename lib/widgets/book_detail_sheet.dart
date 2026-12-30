@@ -74,6 +74,7 @@ import '../services/companion_notes.dart';
 import '../services/companion_reading.dart';
 import '../services/companion_service.dart';
 import 'recommend_sheet.dart';
+import 'together_sheet.dart';
 import 'listen_from_spot.dart';
 import 'metadata_lookup_sheet.dart';
 import 'playlist_picker_sheet.dart';
@@ -299,6 +300,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
   // companion with ratings on, and on BookOrbit your own stars.
   late final BookRatingsModel _serverRatings = BookRatingsModel(widget.itemId);
   bool _canRecommend = false;
+  bool _canListenTogether = false;
   // Your own note on this book, kept by the companion on a server with no
   // place for one. Null when there is no companion to keep it.
   String? _companionNote;
@@ -2073,6 +2075,7 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
     final found = await CompanionService.instance.session(auth);
     if (found == null || !mounted) return;
     if (found.info.hasRecommendations) setState(() => _canRecommend = true);
+    if (found.info.hasTogether) setState(() => _canListenTogether = true);
     if (found.info.hasReading) {
       unawaited(CompanionReading.onBook(found, widget.itemId).then((people) {
         final others = [for (final p in people ?? const <BookReader>[]) if (!p.me) p];
@@ -2491,6 +2494,11 @@ class _BookDetailSheetContentState extends State<_BookDetailSheetContent> {
         if (_canRecommend && !lib.isOffline) {
           add(Icons.recommend_rounded, l.recommendBook,
               () => showRecommendSheet(context, itemId: widget.itemId, title: title, author: authorName));
+        }
+        if (_canListenTogether && !isEbookOnly && duration > 0 && !lib.isOffline) {
+          add(Icons.group_rounded, l.togetherTitle,
+              () => showTogetherSheet(context,
+                  itemId: widget.itemId, title: title, author: authorName, duration: duration));
         }
         final listened = !isEbookOnly && (progress > 0 || isFinished);
         final read = lib.getEbookProgress(widget.itemId) > 0 || (isEbookOnly && (progress > 0 || isFinished));

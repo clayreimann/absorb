@@ -43,6 +43,10 @@ class ProgressSyncService {
 
   bool get isOnline => _isOnline;
 
+  /// Told of every place saved here for a book of this server. [finished] is
+  /// only true when this save is what finished it.
+  static void Function(String itemId, double position, double duration, bool finished)? onSaved;
+
   /// Save progress locally and mark it as a pending change to sync.
   Future<void> saveLocal({
     required String itemId,
@@ -51,6 +55,7 @@ class ProgressSyncService {
     required double speed,
     bool? isFinished,
   }) async {
+    final finishing = isFinished == true;
     final existing = await getLocal(itemId);
     // Preserve existing isFinished flag if not explicitly provided
     isFinished ??= existing?['isFinished'] as bool? ?? false;
@@ -73,6 +78,7 @@ class ProgressSyncService {
     };
     await ScopedPrefs.setString('progress_$itemId', jsonEncode(data));
     if (_staysOnPhone(itemId)) return;
+    onSaved?.call(itemId, currentTime, duration, finishing);
 
     final pendingList = await ScopedPrefs.getStringList('pending_syncs');
     if (!pendingList.contains(itemId)) {

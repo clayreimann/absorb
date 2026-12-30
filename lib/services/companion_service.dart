@@ -22,6 +22,7 @@ class CompanionInfo {
   bool get hasRecommendations => features.contains('recommendations');
   bool get hasNotes => features.contains('notes');
   bool get hasReading => features.contains('reading');
+  bool get hasTogether => features.contains('together');
   bool get hasSeries => features.contains('series');
   bool get hasPodcasts => features.contains('podcasts');
 }

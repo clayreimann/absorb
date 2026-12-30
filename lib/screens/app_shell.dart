@@ -104,8 +104,10 @@ import '../services/watch_update_service.dart';
 import '../widgets/update_dialog.dart';
 import '../widgets/overlay_toast.dart';
 import '../widgets/announcement_popup.dart';
+import '../widgets/together_popup.dart';
 import '../services/companion_reading.dart';
 import '../services/companion_service.dart';
+import '../services/companion_together.dart';
 import '../widgets/tints.dart';
 import '../utils/app_platform.dart';
 import '../utils/desktop_right_click.dart';
@@ -322,6 +324,7 @@ class _AppShellState extends State<AppShell>
   ServerTaskTracker? _serverTaskTracker;
   Timer? _serverTaskRefreshTimer;
   Timer? _announcementTimer;
+  Timer? _togetherTimer;
   AuthProvider? _announcementAuth;
   String? _announcementAccount;
   bool _refreshingServerTasks = false;
@@ -850,6 +853,11 @@ class _AppShellState extends State<AppShell>
     _announcementTimer = Timer.periodic(const Duration(minutes: 3), (_) {
       if (mounted && !_lifecycleBackgrounded) _companionRound();
     });
+    // Someone sitting right there should not wait minutes to be asked.
+    _togetherTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted && !_lifecycleBackgrounded) unawaited(_togetherRound());
+    });
+    CompanionTogether.stoppedFollowing.addListener(_onStoppedFollowing);
     _announcementAuth = context.read<AuthProvider>()..addListener(_onAccountForAnnouncements);
     _announcementAccount = _announcementKey(_announcementAuth!);
   }
@@ -861,6 +869,20 @@ class _AppShellState extends State<AppShell>
   void _companionRound() {
     unawaited(AnnouncementPopup.check(context));
     unawaited(CompanionReading.sync(context.read<AuthProvider>(), context.read<LibraryProvider>()));
+    unawaited(_togetherRound(force: true));
+  }
+
+  Future<void> _togetherRound({bool force = false}) async {
+    await CompanionTogether.tick(context.read<AuthProvider>(), context.read<LibraryProvider>(), force: force);
+    // One pop-up at a time: the next round asks if something else is up.
+    if (mounted && !_lifecycleBackgrounded && !AnnouncementPopup.showing) await TogetherPopup.check(context);
+  }
+
+  void _onStoppedFollowing() {
+    final b = CompanionTogether.stoppedFollowing.value;
+    if (b == null || !mounted) return;
+    final l = AppLocalizations.of(context)!;
+    showOverlayToast(context, l.togetherWentOwnWay(b.host.isEmpty ? l.unknown : b.host), icon: Icons.group_rounded);
   }
 
   // Switching accounts looks for that account's notes right away.
@@ -1170,6 +1192,8 @@ class _AppShellState extends State<AppShell>
     _cast.removeListener(_onCastChanged);
     _serverTaskRefreshTimer?.cancel();
     _announcementTimer?.cancel();
+    _togetherTimer?.cancel();
+    CompanionTogether.stoppedFollowing.removeListener(_onStoppedFollowing);
     _announcementAuth?.removeListener(_onAccountForAnnouncements);
     _serverTaskTracker?.dispose();
     if (AppPlatform.lacksPhonePlugins) {

@@ -21053,6 +21053,156 @@ abstract class AppLocalizations {
   /// **'Could not remove that'**
   String get recommendationRemoveFailed;
 
+  /// No description provided for @togetherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen together'**
+  String get togetherTitle;
+
+  /// No description provided for @companionFeatureTogetherSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One person plays a book out loud and the others there have their own place kept along'**
+  String get companionFeatureTogetherSubtitle;
+
+  /// No description provided for @togetherExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play it here for everyone. Whoever says yes in their own Absorb has their place in the book kept with yours.'**
+  String get togetherExplain;
+
+  /// No description provided for @togetherHosting.
+  ///
+  /// In en, this message translates to:
+  /// **'Their place moves along as you play.'**
+  String get togetherHosting;
+
+  /// No description provided for @togetherFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place moves along while {name} plays. It stops if you play the book yourself.'**
+  String togetherFollowing(String name);
+
+  /// No description provided for @togetherAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask them'**
+  String get togetherAsk;
+
+  /// No description provided for @togetherStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get togetherStop;
+
+  /// No description provided for @togetherLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop following'**
+  String get togetherLeave;
+
+  /// No description provided for @togetherStateAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked. They answer in their own Absorb.'**
+  String get togetherStateAsked;
+
+  /// No description provided for @togetherStateJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening with you'**
+  String get togetherStateJoined;
+
+  /// No description provided for @togetherStateNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Said no'**
+  String get togetherStateNo;
+
+  /// No description provided for @togetherStateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer following'**
+  String get togetherStateLeft;
+
+  /// No description provided for @togetherAskedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening with {name}?'**
+  String togetherAskedTitle(String name);
+
+  /// No description provided for @togetherAskedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own place in this book moves along while they play it.'**
+  String get togetherAskedBody;
+
+  /// No description provided for @togetherAskedAfterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you listen with {name}?'**
+  String togetherAskedAfterTitle(String name);
+
+  /// No description provided for @togetherAskedAfterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own place in this book can move to where they stopped.'**
+  String get togetherAskedAfterBody;
+
+  /// No description provided for @togetherTheirPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'They are at {spot}'**
+  String togetherTheirPlace(String spot);
+
+  /// No description provided for @togetherYourPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at {spot}'**
+  String togetherYourPlace(String spot);
+
+  /// No description provided for @togetherYoursFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You have finished this book. This starts it again.'**
+  String get togetherYoursFinished;
+
+  /// No description provided for @togetherYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my place'**
+  String get togetherYes;
+
+  /// No description provided for @togetherNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No thanks'**
+  String get togetherNo;
+
+  /// No description provided for @togetherJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeping your place with {name}'**
+  String togetherJoined(String name);
+
+  /// No description provided for @togetherWentOwnWay.
+  ///
+  /// In en, this message translates to:
+  /// **'You played on by yourself, so your place no longer follows {name}'**
+  String togetherWentOwnWay(String name);
+
+  /// No description provided for @togetherCannotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t open that book on this server'**
+  String get togetherCannotOpen;
+
+  /// No description provided for @togetherFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Try again.'**
+  String get togetherFailed;
+
   /// No description provided for @ratingsNone.
   ///
   /// In en, this message translates to:

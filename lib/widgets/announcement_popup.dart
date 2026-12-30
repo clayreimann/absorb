@@ -7,6 +7,7 @@ import '../providers/auth_provider.dart';
 import '../services/companion_announcements.dart';
 import 'recommendation_popup.dart';
 import 'series_arrival_popup.dart';
+import 'together_popup.dart';
 
 /// Shows the announcements from the server's admins that this person has not
 /// read yet, and records them as read once they press the button. Closed any
@@ -24,6 +25,7 @@ class AnnouncementPopup {
   static DateTime? _lastLook;
   static String? _lastLookFor;
   static bool _busy = false;
+  static bool get showing => _busy;
   // Shown in this run of the app, so one closed without the button, or one
   // the companion could not be told about, does not keep coming back. Kept
   // by account: what one person saw says nothing about the next person to
@@ -32,7 +34,7 @@ class AnnouncementPopup {
 
   static Future<void> check(BuildContext context) async {
     final auth = context.read<AuthProvider>();
-    if (_busy || auth.isSignedOut) return;
+    if (_busy || TogetherPopup.showing || auth.isSignedOut) return;
     final account = '${auth.serverUrl}|${auth.username}';
     final now = DateTime.now();
     if (_lastLookFor == account && _lastLook != null && now.difference(_lastLook!) < _every) return;
